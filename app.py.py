@@ -145,10 +145,10 @@ elif choice == "افزع لشخص (تقديم مساعدة)":
                 with col_btn1:
                     if st.button(f"أنا لها (جاري التنفيذ) # {row['id']}", key=f"run_{row['id']}"):
                         update_status(row['id'], "جاري التنفيذ")
-                        st.experimental_rerun()
+                        st.rerun()
                 with col_btn2:
                     if st.button(f"تمت الفزعة بنجاح ✅ # {row['id']}", key=f"done_{row['id']}"):
                         update_status(row['id'], "مكتملة")
-                        st.experimental_rerun()
+                        st.rerun()
     else:
         st.success("الحمد لله! لا توجد طلبات معلقة حالياً، كل الفزعات مكتملة.")
