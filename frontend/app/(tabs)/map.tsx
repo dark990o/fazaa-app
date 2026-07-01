@@ -10,6 +10,7 @@ import {
   SafeAreaView,
   Platform,
   ScrollView,
+  ActivityIndicator,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
@@ -17,13 +18,20 @@ import { useAuth } from '@/src/contexts/AuthContext';
 import ApiService from '@/src/services/api';
 import { LinearGradient } from 'expo-linear-gradient';
 
-// Only import MapView on native platforms
+// Import MapView properly for native platforms
 let MapView: any = null;
 let Marker: any = null;
+let PROVIDER_DEFAULT: any = null;
+
 if (Platform.OS !== 'web') {
-  const Maps = require('react-native-maps');
-  MapView = Maps.default;
-  Marker = Maps.Marker;
+  try {
+    const Maps = require('react-native-maps');
+    MapView = Maps.default || Maps.MapView || Maps;
+    Marker = Maps.Marker;
+    PROVIDER_DEFAULT = Maps.PROVIDER_DEFAULT;
+  } catch (error) {
+    console.warn('react-native-maps not available:', error);
+  }
 }
 
 export default function MapScreen() {
@@ -32,6 +40,7 @@ export default function MapScreen() {
   const [parkingSpots, setParkingSpots] = useState<any[]>([]);
   const [showReportModal, setShowReportModal] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [isLoadingMap, setIsLoadingMap] = useState(true);
   const isRTL = I18nManager.isRTL;
 
   useEffect(() => {
@@ -122,8 +131,8 @@ export default function MapScreen() {
       </View>
 
       {/* Map or List View */}
-      {Platform.OS === 'web' ? (
-        // Web fallback: Show list of parking spots
+      {Platform.OS === 'web' || !MapView || !Marker ? (
+        // Web or Native fallback: Show list of parking spots
         <ScrollView style={styles.map}>
           <View style={styles.webMapContainer}>
             <View style={styles.webMapPlaceholder}>
@@ -139,7 +148,7 @@ export default function MapScreen() {
               {isRTL ? 'المواقف القريبة' : 'Nearby Parking'}
             </Text>
             
-            {parkingSpots.map((spot) => (
+            {parkingSpots.length > 0 ? parkingSpots.map((spot) => (
               <View key={spot.id} style={styles.spotCard}>
                 <View
                   style={[
@@ -173,45 +182,45 @@ export default function MapScreen() {
                 </View>
                 <Ionicons name="chevron-forward" size={24} color="#9ca3af" />
               </View>
-            ))}
+            )) : (
+              <View style={styles.webMapPlaceholder}>
+                <ActivityIndicator size="large" color="#3b82f6" />
+                <Text style={styles.webMapText}>
+                  {isRTL ? 'جاري تحميل المواقف...' : 'Loading parking spots...'}
+                </Text>
+              </View>
+            )}
           </View>
         </ScrollView>
       ) : (
         // Native: Show MapView
-        MapView ? (
-          <MapView
-            style={styles.map}
-            provider={null}
-            initialRegion={{
-              latitude: 25.2854,
-              longitude: 51.5310,
-              latitudeDelta: 0.1,
-              longitudeDelta: 0.1,
-            }}
-            region={location}
-            showsUserLocation={true}
-            showsMyLocationButton={true}
-          >
-            {parkingSpots.map((spot) => (
-              Marker && (
-                <Marker
-                  key={spot.id}
-                  coordinate={{
-                    latitude: spot.location.latitude,
-                    longitude: spot.location.longitude,
-                  }}
-                  pinColor={getMarkerColor(spot.status)}
-                  title={spot.location.landmark || spot.location.area_name}
-                  description={isRTL ? `الحالة: ${spot.status}` : `Status: ${spot.status}`}
-                />
-              )
-            ))}
-          </MapView>
-        ) : (
-          <View style={styles.map}>
-            <Text>Map not available</Text>
-          </View>
-        )
+        <MapView
+          style={styles.map}
+          provider={PROVIDER_DEFAULT}
+          initialRegion={{
+            latitude: 25.2854,
+            longitude: 51.5310,
+            latitudeDelta: 0.1,
+            longitudeDelta: 0.1,
+          }}
+          region={location || undefined}
+          showsUserLocation={true}
+          showsMyLocationButton={true}
+          onMapReady={() => setIsLoadingMap(false)}
+        >
+          {parkingSpots.length > 0 && parkingSpots.map((spot) => (
+            <Marker
+              key={spot.id}
+              coordinate={{
+                latitude: spot.location.latitude,
+                longitude: spot.location.longitude,
+              }}
+              pinColor={getMarkerColor(spot.status)}
+              title={spot.location.landmark || spot.location.area_name}
+              description={isRTL ? `الحالة: ${spot.status}` : `Status: ${spot.status}`}
+            />
+          ))}
+        </MapView>
       )}
 
       <TouchableOpacity
