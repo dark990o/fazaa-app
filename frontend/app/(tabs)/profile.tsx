@@ -125,21 +125,45 @@ export default function ProfileScreen() {
             icon="person-outline"
             title={isRTL ? 'تعديل الملف الشخصي' : 'Edit Profile'}
             subtitle={isRTL ? 'الاسم، الهاتف، الصورة' : 'Name, Phone, Picture'}
-            onPress={() => {}}
+            onPress={() => {
+              Alert.alert(
+                isRTL ? 'قريباً' : 'Coming Soon',
+                isRTL ? 'ستتوفر هذه الميزة قريباً' : 'This feature will be available soon'
+              );
+            }}
+          />
+          
+          <ProfileOption
+            icon="map-outline"
+            title={isRTL ? 'الخريطة الرئيسية' : 'Main Map'}
+            subtitle={isRTL ? 'العودة إلى الخريطة' : 'Back to map'}
+            onPress={() => router.push('/(tabs)/map')}
           />
           
           <ProfileOption
             icon="notifications-outline"
             title={isRTL ? 'الإشعارات' : 'Notifications'}
             subtitle={isRTL ? 'إدارة التنبيهات' : 'Manage alerts'}
-            onPress={() => {}}
+            onPress={() => router.push('/(tabs)/notifications')}
+          />
+          
+          <ProfileOption
+            icon="trophy-outline"
+            title={isRTL ? 'المكافآت والنقاط' : 'Rewards & Points'}
+            subtitle={isRTL ? 'لوحة المتصدرين' : 'Leaderboard'}
+            onPress={() => router.push('/(tabs)/rewards')}
           />
           
           <ProfileOption
             icon="language-outline"
             title={isRTL ? 'اللغة' : 'Language'}
             subtitle={isRTL ? 'العربية' : 'English'}
-            onPress={() => {}}
+            onPress={() => {
+              Alert.alert(
+                isRTL ? 'اللغة' : 'Language',
+                isRTL ? 'تغيير اللغة سيكون متاحاً قريباً' : 'Language switching will be available soon'
+              );
+            }}
           />
           
           <ProfileOption
@@ -186,26 +210,48 @@ export default function ProfileScreen() {
           <ProfileOption
             icon="help-circle-outline"
             title={isRTL ? 'المساعدة والدعم' : 'Help & Support'}
-            onPress={() => {}}
+            onPress={() => {
+              Alert.alert(
+                isRTL ? 'المساعدة' : 'Help',
+                isRTL ? 'للمساعدة يرجى التواصل معنا على support@mawqif.qa' : 'For help, please contact us at support@mawqif.qa'
+              );
+            }}
           />
           
           <ProfileOption
             icon="document-text-outline"
             title={isRTL ? 'الشروط والأحكام' : 'Terms & Conditions'}
-            onPress={() => {}}
+            onPress={() => {
+              Alert.alert(
+                isRTL ? 'الشروط والأحكام' : 'Terms & Conditions',
+                isRTL ? 'سيتم عرض الشروط والأحكام قريباً' : 'Terms and conditions will be available soon'
+              );
+            }}
           />
           
           <ProfileOption
             icon="shield-checkmark-outline"
             title={isRTL ? 'سياسة الخصوصية' : 'Privacy Policy'}
-            onPress={() => {}}
+            onPress={() => {
+              Alert.alert(
+                isRTL ? 'سياسة الخصوصية' : 'Privacy Policy',
+                isRTL ? 'سيتم عرض سياسة الخصوصية قريباً' : 'Privacy policy will be available soon'
+              );
+            }}
           />
           
           <ProfileOption
             icon="information-circle-outline"
             title={isRTL ? 'حول التطبيق' : 'About App'}
             subtitle="Version 1.0.0"
-            onPress={() => {}}
+            onPress={() => {
+              Alert.alert(
+                isRTL ? 'حول موقف' : 'About Mawqif',
+                isRTL 
+                  ? 'موقف - تطبيق ذكي للعثور على مواقف السيارات في قطر\nالإصدار: 1.0.0'
+                  : 'Mawqif - Smart parking finder app for Qatar\nVersion: 1.0.0'
+              );
+            }}
           />
         </View>
 

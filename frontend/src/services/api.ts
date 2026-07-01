@@ -1,5 +1,5 @@
 import axios, { AxiosInstance } from 'axios';
-import * as storage from '@/src/utils/storage';
+import { storage } from '@/src/utils/storage';
 
 const API_URL = process.env.EXPO_PUBLIC_BACKEND_URL;
 
@@ -18,7 +18,7 @@ class ApiService {
     // Request interceptor to add auth token
     this.api.interceptors.request.use(
       async (config) => {
-        const token = await storage.getItem('auth_token');
+        const token = await storage.getItem('auth_token', null);
         if (token) {
           config.headers.Authorization = `Bearer ${token}`;
         }
