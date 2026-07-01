@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import * as storage from '@/src/utils/storage';
+import { storage } from '@/src/utils/storage';
 import axios from 'axios';
 
 interface User {
@@ -37,12 +37,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const loadUserData = async () => {
     try {
-      const storedToken = await storage.getItem('auth_token');
-      const storedUser = await storage.getItem('user_data');
+      const storedToken = await storage.getItem('auth_token', null);
+      const storedUser = await storage.getItem('user_data', null);
       
       if (storedToken && storedUser) {
-        setToken(storedToken);
-        setUser(JSON.parse(storedUser));
+        setToken(storedToken as string);
+        setUser(JSON.parse(storedUser as string));
       }
     } catch (error) {
       console.error('Error loading user data:', error);
