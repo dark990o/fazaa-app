@@ -11,6 +11,17 @@ config.cacheStores = [
   new FileStore({ root: path.join(root, 'cache') }),
 ];
 
+// Resolve react-native-maps for web platform
+config.resolver.resolveRequest = (context, moduleName, platform) => {
+  if (platform === 'web' && moduleName === 'react-native-maps') {
+    // Return a mock module for web
+    return {
+      type: 'empty',
+    };
+  }
+  // Default resolution
+  return context.resolveRequest(context, moduleName, platform);
+};
 
 // // Exclude unnecessary directories from file watching
 // config.watchFolders = [__dirname];

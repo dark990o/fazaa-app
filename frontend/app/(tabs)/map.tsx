@@ -8,13 +8,23 @@ import {
   Alert,
   I18nManager,
   SafeAreaView,
+  Platform,
+  ScrollView,
 } from 'react-native';
-import MapView, { Marker, PROVIDER_DEFAULT } from 'react-native-maps';
 import { Ionicons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
 import { useAuth } from '@/src/contexts/AuthContext';
 import ApiService from '@/src/services/api';
 import { LinearGradient } from 'expo-linear-gradient';
+
+// Only import MapView on native platforms
+let MapView: any = null;
+let Marker: any = null;
+if (Platform.OS !== 'web') {
+  const Maps = require('react-native-maps');
+  MapView = Maps.default;
+  Marker = Maps.Marker;
+}
 
 export default function MapScreen() {
   const { user } = useAuth();
@@ -111,32 +121,98 @@ export default function MapScreen() {
         </View>
       </View>
 
-      <MapView
-        style={styles.map}
-        provider={PROVIDER_DEFAULT}
-        initialRegion={{
-          latitude: 25.2854,
-          longitude: 51.5310,
-          latitudeDelta: 0.1,
-          longitudeDelta: 0.1,
-        }}
-        region={location}
-        showsUserLocation={true}
-        showsMyLocationButton={true}
-      >
-        {parkingSpots.map((spot) => (
-          <Marker
-            key={spot.id}
-            coordinate={{
-              latitude: spot.location.latitude,
-              longitude: spot.location.longitude,
+      {/* Map or List View */}
+      {Platform.OS === 'web' ? (
+        // Web fallback: Show list of parking spots
+        <ScrollView style={styles.map}>
+          <View style={styles.webMapContainer}>
+            <View style={styles.webMapPlaceholder}>
+              <Ionicons name="map" size={64} color="#9ca3af" />
+              <Text style={styles.webMapText}>
+                {isRTL 
+                  ? 'عرض الخريطة متاح على التطبيق المحمول' 
+                  : 'Map view available on mobile app'}
+              </Text>
+            </View>
+            
+            <Text style={styles.spotsSectionTitle}>
+              {isRTL ? 'المواقف القريبة' : 'Nearby Parking'}
+            </Text>
+            
+            {parkingSpots.map((spot) => (
+              <View key={spot.id} style={styles.spotCard}>
+                <View
+                  style={[
+                    styles.spotIndicator,
+                    { backgroundColor: getMarkerColor(spot.status) },
+                  ]}
+                />
+                <View style={styles.spotInfo}>
+                  <Text style={styles.spotTitle}>
+                    {spot.location.landmark || spot.location.area_name}
+                  </Text>
+                  <Text style={styles.spotAddress}>{spot.location.address}</Text>
+                  <Text
+                    style={[
+                      styles.spotStatus,
+                      { color: getMarkerColor(spot.status) },
+                    ]}
+                  >
+                    {spot.status === 'available'
+                      ? isRTL
+                        ? 'متاح'
+                        : 'Available'
+                      : spot.status === 'leaving_soon'
+                      ? isRTL
+                        ? 'سيغادر قريباً'
+                        : 'Leaving Soon'
+                      : isRTL
+                      ? 'مشغول'
+                      : 'Occupied'}
+                  </Text>
+                </View>
+                <Ionicons name="chevron-forward" size={24} color="#9ca3af" />
+              </View>
+            ))}
+          </View>
+        </ScrollView>
+      ) : (
+        // Native: Show MapView
+        MapView ? (
+          <MapView
+            style={styles.map}
+            provider={null}
+            initialRegion={{
+              latitude: 25.2854,
+              longitude: 51.5310,
+              latitudeDelta: 0.1,
+              longitudeDelta: 0.1,
             }}
-            pinColor={getMarkerColor(spot.status)}
-            title={spot.location.landmark || spot.location.area_name}
-            description={isRTL ? `الحالة: ${spot.status}` : `Status: ${spot.status}`}
-          />
-        ))}
-      </MapView>
+            region={location}
+            showsUserLocation={true}
+            showsMyLocationButton={true}
+          >
+            {parkingSpots.map((spot) => (
+              Marker && (
+                <Marker
+                  key={spot.id}
+                  coordinate={{
+                    latitude: spot.location.latitude,
+                    longitude: spot.location.longitude,
+                  }}
+                  pinColor={getMarkerColor(spot.status)}
+                  title={spot.location.landmark || spot.location.area_name}
+                  description={isRTL ? `الحالة: ${spot.status}` : `Status: ${spot.status}`}
+                />
+              )
+            ))}
+          </MapView>
+        ) : (
+          <View style={styles.map}>
+            <Text>Map not available</Text>
+          </View>
+        )
+      )}
 
       <TouchableOpacity
         style={styles.reportButton}
@@ -329,5 +405,65 @@ const styles = StyleSheet.create({
   reportOptionDesc: {
     fontSize: 14,
     color: '#6b7280',
+  },
+  // Web-specific styles
+  webMapContainer: {
+    padding: 16,
+  },
+  webMapPlaceholder: {
+    backgroundColor: '#f3f4f6',
+    borderRadius: 16,
+    padding: 48,
+    alignItems: 'center',
+    marginBottom: 24,
+  },
+  webMapText: {
+    marginTop: 16,
+    fontSize: 16,
+    color: '#6b7280',
+    textAlign: 'center',
+  },
+  spotsSectionTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#111827',
+    marginBottom: 16,
+  },
+  spotCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 12,
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
+  },
+  spotIndicator: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    marginRight: 12,
+  },
+  spotInfo: {
+    flex: 1,
+  },
+  spotTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#111827',
+    marginBottom: 4,
+  },
+  spotAddress: {
+    fontSize: 14,
+    color: '#6b7280',
+    marginBottom: 4,
+  },
+  spotStatus: {
+    fontSize: 14,
+    fontWeight: '600',
   },
 });
